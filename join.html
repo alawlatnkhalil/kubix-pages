@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join a KuBix 2D group</title>
+<style>
+  :root { --bg:#051424; --card:#0a2038; --text:#d4e4fa; --muted:#8eaec8;
+          --gold:#eec200; --green:#00b55d; --border:rgba(255,255,255,.14); }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--text); min-height:100vh; display:flex;
+         align-items:center; justify-content:center; padding:20px;
+         font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:20px;
+          padding:32px 26px; max-width:420px; width:100%; text-align:center; }
+  h1 { font-size:24px; letter-spacing:1px; margin-bottom:4px; }
+  h1 span { color:var(--gold); }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:22px; }
+  .code { font-size:34px; letter-spacing:8px; font-weight:800; color:var(--gold);
+          background:rgba(238,194,0,.10); border:1.5px solid rgba(238,194,0,.45);
+          border-radius:14px; padding:16px 10px; margin:0 0 22px; }
+  a.btn { display:block; padding:15px; border-radius:12px; text-decoration:none;
+          font-weight:700; margin-bottom:10px; }
+  .open { background:var(--green); color:#051424; }
+  .get  { border:1px solid var(--border); color:var(--text); }
+  .hint { color:var(--muted); font-size:13px; margin-top:14px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>KuBix <span>2D</span></h1>
+    <p class="sub">You have been invited to a competition group.</p>
+    <div class="code" id="code">------</div>
+    <a class="btn open" id="open" href="#">OPEN IN THE GAME</a>
+    <a class="btn get" id="get"
+       href="https://play.google.com/store/apps/details?id=com.twoearn.kubix2d">
+      I don't have the game yet
+    </a>
+    <p class="hint">
+      Already installed? Open the game, pick a player, then
+      <b>Settings ⚙ → Group</b> and type the code above.
+    </p>
+  </div>
+
+<script>
+  // The code travels as #ABC123, as ?code=ABC123, or as the last path segment.
+  // The fragment comes first: it is the only form that survives every host,
+  // including object-storage URLs that own the query string themselves.
+  const fromHash = location.hash.replace(/^#/, '');
+  const params = new URLSearchParams(location.search);
+  const fromPath = location.pathname.split('/').pop().replace(/\.html$/, '');
+  const code = (fromHash || params.get('code') ||
+                (/^[A-Z0-9]{6}$/i.test(fromPath) ? fromPath : ''))
+    .toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+
+  if (code) {
+    document.getElementById('code').textContent = code;
+    const deep = 'kubix2d://join/' + code;
+    document.getElementById('open').href = deep;
+    // Try the app straight away; if it isn't installed nothing happens and the
+    // buttons stay available.
+    setTimeout(() => { location.href = deep; }, 400);
+  } else {
+    document.getElementById('code').textContent = '??????';
+    document.getElementById('open').style.display = 'none';
+  }
+</script>
+</body>
+</html>
